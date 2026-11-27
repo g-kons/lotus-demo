@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#001A4D">
 <title>Гилан Экстра, юнидозы — интерактивный ролик · Lotus DSP</title>
 <!-- Демо-страница креатива: счётчики отключены, просмотры и клики в статистику не попадают, переход ведёт сразу на сайт. -->
-<!-- Креатив — vod-шаблон getads, staging-сборка 2026-11-lotus-gilan-extra-yni (по содержанию = боевой prod 27.11.2026). -->
+<!-- Креатив — боевая (prod) сборка getads 2026-11-lotus-gilan-extra-yni, vod-шаблон; Weborama и счётчики getads внутри неё глушатся ниже. -->
 <!-- Режим записи экрана ?rec: тот же кадр 16:9, но без шапки, скруглений и тени, вокруг пунктир-ориентир для выделения. -->
 <script>
 if (/[?&]rec(=|&|$)/.test(location.search)) document.documentElement.classList.add('rec');
@@ -71,7 +71,7 @@ if (/[?&]rec(=|&|$)/.test(location.search)) document.documentElement.classList.a
     navigator.sendBeacon = function (u) { if (isBlocked(u)) { blockedLog.push(String(u)); return true; } return origBeacon.apply(null, arguments); };
   }
 
-  // переход — сразу на сайт, без счётчика клика (в staging-сборке getads клик ведёт на заглушку example.com)
+  // переход — сразу на сайт, без счётчика клика (в боевой сборке клик идёт через Weborama, в staging — на заглушку example.com)
   var origOpen = window.open;
   window.open = function (u) {
     if (u && (isBlocked(u) || /(^|\.)example\.com$/i.test(hostOf(u)))) { blockedLog.push(String(u)); return origOpen.call(window, LANDING, '_blank', 'noopener'); }
@@ -79,8 +79,8 @@ if (/[?&]rec(=|&|$)/.test(location.search)) document.documentElement.classList.a
   };
 })();
 </script>
-<script>window.VPAID_URL = 'https://da-cdn.getshop.tv/vod/staging/2026-11-lotus-gilan-extra-yni/vpaid.js?v=20261127';</script>
-<script src="https://da-cdn.getshop.tv/vod/staging/2026-11-lotus-gilan-extra-yni/vpaid.js?v=20261127"></script>
+<script>window.VPAID_URL = 'https://common-cdn.getshop.tv/vod/prod/2026-11-lotus-gilan-extra-yni/vpaid.js?v=20261127';</script>
+<script src="https://common-cdn.getshop.tv/vod/prod/2026-11-lotus-gilan-extra-yni/vpaid.js?v=20261127"></script>
 <style>
   :root {
     --navy: #002466; --navy-deep: #001A4D; --blue: #0B8CE0; --sky: #75C1EF;
@@ -155,6 +155,19 @@ if (/[?&]rec(=|&|$)/.test(location.search)) document.documentElement.classList.a
     background: #fff; color: var(--navy); font: 600 16px/1 inherit; padding: 15px 26px;
   }
   .cover p { margin: 0; color: rgba(255, 255, 255, .85); font-size: 14px; max-width: 420px; }
+  /* звук: шаблон getads ищет кнопку #getshoptv__unmute на странице плеера, но сам её не рисует — если браузер (Safari, iOS) запустил ролик без звука, включаем нашей */
+  #soundBtn {
+    position: absolute; z-index: 4; left: 3%; top: 5.5%;
+    appearance: none; border: 0; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 14px 9px 11px; border-radius: 999px;
+    background: rgba(0, 26, 77, .78); color: #fff; font: 600 14px/1 inherit;
+    box-shadow: 0 6px 20px rgba(0, 20, 60, .35);
+  }
+  #soundBtn[hidden] { display: none; }
+  #soundBtn svg { width: 20px; height: 20px; flex: none; }
+  #soundBtn:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
+  html.rec #soundBtn { display: none; }
   /* режим записи экрана */
   #recInfo { display: none; }
   html.rec header { display: none; }
@@ -186,6 +199,10 @@ if (/[?&]rec(=|&|$)/.test(location.search)) document.documentElement.classList.a
   <div id="stage">
     <video id="videoSlot" playsinline></video>
     <div id="adSlot"></div>
+    <button id="soundBtn" type="button" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4.03v8.05A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06A9 9 0 0 0 14 3.23z"/></svg>
+      Включить звук
+    </button>
     <div class="cover" id="startCover">
       <button class="play" id="startBtn" aria-label="Смотреть ролик">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15a1 1 0 0 0 1.52.85l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>
@@ -216,6 +233,7 @@ if (/[?&]rec(=|&|$)/.test(location.search)) document.documentElement.classList.a
     if (finished) return;
     finished = true;
     loadingCover.hidden = true;
+    syncSound();
     // ролик так и не пошёл (сбой CDN, сеть) — честно говорим и даём перезапуск
     if (videoSlot.currentTime < 1) endCover.querySelector('p').hidden = false;
     endCover.hidden = false;
@@ -257,6 +275,18 @@ if (/[?&]rec(=|&|$)/.test(location.search)) document.documentElement.classList.a
       { AdParameters: JSON.stringify({ EXPAND_BUTTON_KEY_CODE: 13, displayErid: false, ycp: 'demo' }) },
       { slot: adSlot, videoSlot: videoSlot, videoSlotCanAutoPlay: true });
   }
+
+  // если ролик пошёл без звука (политика автозапуска браузера), показываем кнопку звука
+  var soundBtn = document.getElementById('soundBtn');
+  function syncSound() { soundBtn.hidden = !(started && !finished && videoSlot.muted && !videoSlot.paused); }
+  ['playing', 'volumechange', 'pause', 'ended'].forEach(function (ev) { videoSlot.addEventListener(ev, syncSound); });
+  soundBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    videoSlot.muted = false;
+    if (videoSlot.volume === 0) videoSlot.volume = 1;
+    var p = videoSlot.play(); if (p && p.catch) p.catch(function () {});
+    syncSound();
+  });
 
   startCover.addEventListener('click', start);
   document.getElementById('againBtn').addEventListener('click', function () { location.reload(); });
