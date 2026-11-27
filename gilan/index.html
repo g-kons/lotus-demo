@@ -180,6 +180,10 @@ if (/[?&]rec(=|&|$)/.test(location.search)) document.documentElement.classList.a
   /* окно ролика без скруглений: скругление — это вырез в подложке креатива (bg.webp), видео лежит под ней;
      поднимаем видео над подложкой (после того как креатив поставил его в окно), клики проходят сквозь него к креативу */
   html.rec #videoSlot[style*="left"] { z-index: 3; pointer-events: none; }
+  /* карточка справа и фото — тоже прямые углы (скругление у них задано стилями креатива) */
+  html.rec #adSlot #card, html.rec #adSlot img[class*="_photo_"] { border-radius: 0 !important; }
+  /* у подложки креатива крайний столбец пикселей прозрачный — на чёрном фоне сцены в записи по краю шла тёмная кайма */
+  html.rec #stage { background: #E6EFFF; }
   html.rec #recInfo {
     display: block; margin: 0; color: rgba(255, 255, 255, .6); font-size: 13px; text-align: center;
     font-variant-numeric: tabular-nums;
