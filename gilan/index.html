@@ -177,6 +177,9 @@ if (/[?&]rec(=|&|$)/.test(location.search)) document.documentElement.classList.a
     width: min(100vw - 48px, (100vh - 92px) * 16 / 9); width: min(100vw - 48px, (100dvh - 92px) * 16 / 9);
     outline: 1px dashed rgba(255, 255, 255, .45); outline-offset: 8px;
   }
+  /* окно ролика без скруглений: скругление — это вырез в подложке креатива (bg.webp), видео лежит под ней;
+     поднимаем видео над подложкой (после того как креатив поставил его в окно), клики проходят сквозь него к креативу */
+  html.rec #videoSlot[style*="left"] { z-index: 3; pointer-events: none; }
   html.rec #recInfo {
     display: block; margin: 0; color: rgba(255, 255, 255, .6); font-size: 13px; text-align: center;
     font-variant-numeric: tabular-nums;
